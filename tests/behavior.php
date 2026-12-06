@@ -5,6 +5,16 @@ namespace Illuminate\Support\Facades {
         public static \PDO $pdo;
         public static int $queries = 0;
         public static function table($name) { return new \TestQuery($name); }
+        public static function getSchemaBuilder() {
+            return new class {
+                public function hasColumn($table, $column) {
+                    foreach (DB::$pdo->query('PRAGMA table_info(' . $table . ')')->fetchAll(\PDO::FETCH_ASSOC) as $field) {
+                        if ($field['name'] === $column) return true;
+                    }
+                    return false;
+                }
+            };
+        }
     }
 }
 namespace APP\submission { class Submission { const STATUS_PUBLISHED = 3; } }
@@ -17,7 +27,7 @@ namespace APP\statistics {
 }
 namespace APP\core {
     class Application {
-        const ASSOC_TYPE_SUBMISSION = 256;
+        const ASSOC_TYPE_SUBMISSION = 1048585;
         const ASSOC_TYPE_SUBMISSION_FILE = 515;
         public static $request;
         public static function get() { return new self(); }
@@ -103,7 +113,7 @@ namespace {
             if ($this->fail) throw new \RuntimeException('Expected test failure');
             $this->calls++;
             check($filters['contextIds'] === [1], 'Metrics restricted to journal');
-            check($filters['assocTypes'] === [256, 515], 'Only abstract and galley metrics');
+            check($filters['assocTypes'] === [1048585, 515], 'Only abstract and galley metrics');
             check(!isset($filters['issueIds']), 'Avoid legacy issue-version stats join');
             check($filters['dateStart'] === '2001-01-01' && $filters['dateEnd'] === date('Y-m-d', strtotime('yesterday')), 'Complete processed date range');
             return new class($filters) {
@@ -117,7 +127,7 @@ namespace {
                     check(count($ids) > 0, 'No unbounded empty-ID metrics query');
                     $q = DB::$pdo->prepare('SELECT submission_id, assoc_type, SUM(metric) metric FROM metrics_submission WHERE context_id = ? AND submission_id IN ('
                         . implode(',', array_fill(0, count($ids), '?'))
-                        . ') AND assoc_type IN (256,515) AND date BETWEEN ? AND ? GROUP BY submission_id, assoc_type');
+                        . ') AND assoc_type IN (1048585,515) AND date BETWEEN ? AND ? GROUP BY submission_id, assoc_type');
                     $q->execute([1, ...$ids, $this->f['dateStart'], $this->f['dateEnd']]);
                     return $q->fetchAll(\PDO::FETCH_OBJ);
                 }
@@ -146,14 +156,28 @@ namespace {
             (20,"issueId","9"),(30,"issueId","8"),(40,"issueId","8"),(50,"issueId","8"),(60,"issueId","8");
         INSERT INTO publication_categories VALUES (10,99),(11,7),(11,7),(11,8),(20,7),(30,7),(40,7),(50,7),(60,7);
         INSERT INTO metrics_submission VALUES
-            (1,1,256,7,"2025-01-01"),(1,1,256,3,"2025-02-01"),
+            (1,1,1048585,7,"2025-01-01"),(1,1,1048585,3,"2025-02-01"),
             (1,1,515,2,"2025-01-01"),(1,1,515,3,"2025-02-01"),
             (1,1,999,800,"2025-01-01"),
-            (1,2,256,20,"2025-01-01"),(1,2,515,8,"2025-01-01"),
-            (1,3,256,900,"2025-01-01"),(2,4,256,900,"2025-01-01"),
-            (2,1,256,900,"2025-01-01"),(1,5,256,900,"2025-01-01"),
-            (1,1,256,900,"2099-01-01");
+            (1,2,1048585,20,"2025-01-01"),(1,2,515,8,"2025-01-01"),
+            (1,3,1048585,900,"2025-01-01"),(2,4,1048585,900,"2025-01-01"),
+            (2,1,1048585,900,"2025-01-01"),(1,5,1048585,900,"2025-01-01"),
+            (1,1,1048585,900,"2099-01-01");
     ');
+    $schemaVersion = $argv[1] ?? '3.4';
+    if ($schemaVersion === '3.5') {
+        DB::$pdo->exec('
+            ALTER TABLE publications ADD COLUMN issue_id INTEGER;
+            UPDATE publications SET issue_id = (
+                SELECT setting_value FROM publication_settings ps
+                WHERE ps.publication_id = publications.publication_id AND ps.setting_name = "issueId" LIMIT 1
+            );
+            DELETE FROM publication_settings;
+            INSERT INTO publication_settings VALUES (11,"issueId","404");
+        ');
+    } elseif ($schemaVersion !== '3.4') {
+        throw new \RuntimeException('Expected schema version 3.4 or 3.5');
+    }
     Services::$stats = new StatsDouble();
     $repo = new StatsRepository();
     $before = DB::$queries;
@@ -245,5 +269,5 @@ namespace {
     Application::$request->context = null;
     [$html] = renderPlugin($plugin, 'frontend/pages/issue.tpl', ['issue' => new IssueDouble(8)]);
     check($html === '', 'Site-level page has no journal totals');
-    echo "PASS: $checks checks (SQLite membership, aggregation, isolation, versions, locales, hooks and failure handling).\\n";
+    echo "PASS: $checks checks for OJS $schemaVersion (membership, totals, isolation, versions, locales, hooks and failures).\n";
 }

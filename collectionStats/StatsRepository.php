@@ -1,6 +1,6 @@
 <?php
 /**
- * Read-only collection statistics for OJS 3.4.
+ * Read-only collection statistics for OJS 3.4 and 3.5.
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 namespace APP\plugins\generic\collectionStats;
@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\DB;
 
 class StatsRepository
 {
+    private ?bool $hasIssueColumn = null;
+
     /** Use current published versions to avoid counting old issue or category assignments. */
     private function published(int $contextId)
     {
@@ -23,7 +25,7 @@ class StatsRepository
             ->where('p.status', Submission::STATUS_PUBLISHED);
     }
 
-    /** One membership query and one metrics query for the entire archive page. */
+    /** Batch memberships and metrics for all issues on the archive page. */
     public function forIssues(int $contextId, array $issueIds): array
     {
         $issueIds = array_values(array_unique(array_filter(array_map('intval', $issueIds), fn ($id) => $id > 0)));
@@ -31,12 +33,19 @@ class StatsRepository
             return [];
         }
         $groups = array_fill_keys($issueIds, []);
-        $rows = $this->published($contextId)
-            ->join('publication_settings as ps', 'p.publication_id', '=', 'ps.publication_id')
-            ->where('ps.setting_name', 'issueId')
-            ->whereIn('ps.setting_value', array_map('strval', $issueIds))
-            ->select(['s.submission_id', 'ps.setting_value as issue_id'])
-            ->distinct()->get();
+        $query = $this->published($contextId);
+        // OJS 3.5 moved issueId from publication_settings to publications.issue_id.
+        $this->hasIssueColumn ??= DB::getSchemaBuilder()->hasColumn('publications', 'issue_id');
+        if ($this->hasIssueColumn) {
+            $query->whereIn('p.issue_id', $issueIds)
+                ->select(['s.submission_id', 'p.issue_id']);
+        } else {
+            $query->join('publication_settings as ps', 'p.publication_id', '=', 'ps.publication_id')
+                ->where('ps.setting_name', 'issueId')
+                ->whereIn('ps.setting_value', array_map('strval', $issueIds))
+                ->select(['s.submission_id', 'ps.setting_value as issue_id']);
+        }
+        $rows = $query->distinct()->get();
         foreach ($rows as $row) {
             $id = (int) $row->issue_id;
             if (isset($groups[$id])) {

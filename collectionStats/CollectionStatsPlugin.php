@@ -1,6 +1,6 @@
 <?php
 /**
- * Collection totals for OJS 3.4.
+ * Collection totals for OJS 3.4 and 3.5.
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 namespace APP\plugins\generic\collectionStats;

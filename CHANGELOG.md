@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0.0 — 2026-12-06
+
+- Fix issue and archive totals on OJS 3.5, where the issue assignment is stored in `publications.issue_id`.
+- Keep the OJS 3.4 lookup through `publication_settings` when the new column is absent.
+- Add regression tests for both schemas and a shared real-OJS integration fixture.
+- Verify both languages, known totals, old publication versions, and journal isolation on OJS 3.5.0.6.
+
 ## 1.0.0.1 — 2026-12-06
 
 - Includes Bulgarian and English translations.
