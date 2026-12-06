@@ -1,0 +1,23 @@
+msgid ""
+msgstr ""
+"Language: bg\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "plugins.generic.collectionStats.name"
+msgstr "Общи броячи за броеве и категории"
+
+msgid "plugins.generic.collectionStats.description"
+msgstr "Показва общите преглеждания и изтегляния на публикуваните статии на страниците на броевете, в категориите и в архива."
+
+msgid "plugins.generic.collectionStats.total"
+msgstr "Общо за статиите"
+
+msgid "plugins.generic.collectionStats.views"
+msgstr "Преглеждания на статиите"
+
+msgid "plugins.generic.collectionStats.downloads"
+msgstr "Изтегляния на статиите"
+
+msgid "plugins.generic.collectionStats.period"
+msgstr "За целия наличен период според обработената статистика на OJS"

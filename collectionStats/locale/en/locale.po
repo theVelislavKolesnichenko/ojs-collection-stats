@@ -1,0 +1,23 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "plugins.generic.collectionStats.name"
+msgstr "Issue and Category Counters"
+
+msgid "plugins.generic.collectionStats.description"
+msgstr "Displays total published article views and downloads on issue pages, category pages and beside each issue in the archive."
+
+msgid "plugins.generic.collectionStats.total"
+msgstr "Article totals"
+
+msgid "plugins.generic.collectionStats.views"
+msgstr "Article views"
+
+msgid "plugins.generic.collectionStats.downloads"
+msgstr "Article downloads"
+
+msgid "plugins.generic.collectionStats.period"
+msgstr "For the entire available period, based on processed OJS statistics"

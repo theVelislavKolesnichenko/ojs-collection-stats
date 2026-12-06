@@ -1,0 +1,43 @@
+.collection-stats {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9em;
+    margin-inline-start: 0.8em;
+    color: #4b5563;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.6;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+.collection-stats-counter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    border-radius: 2px;
+}
+.collection-stats-counter:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+.collection-stats svg {
+    display: block;
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.collection-stats-fallback {
+    max-width: 1160px;
+    margin: 1em auto;
+    padding: 0 1em;
+    font-size: 14px;
+}
+.collection-stats-row { margin: 0.5em 0; }
+@media (max-width: 480px) {
+    .page_catalog_category .article_count { float: none; }
+    .collection-stats { gap: 0.65em; }
+}
